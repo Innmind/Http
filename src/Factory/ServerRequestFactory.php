@@ -98,8 +98,12 @@ final class ServerRequestFactory
         Clock $clock,
         ?IO $io = null,
     ): self {
+        /** @psalm-suppress ImpureMethodCall */
         $io ??= IO::fromAmbientAuthority();
-        /** @var array<string, string> */
+        /**
+         * @psalm-suppress ImpureGlobalVariable
+         * @var array<string, string>
+         */
         $server = $_SERVER;
 
         /** @psalm-suppress PossiblyFalseArgument */

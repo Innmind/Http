@@ -24,6 +24,7 @@ final class Accept implements Custom
 
     /**
      * @psalm-pure
+     * @no-named-arguments
      */
     #[\NoDiscard]
     public static function of(MediaType $first, MediaType ...$values): self

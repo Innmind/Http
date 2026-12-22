@@ -43,7 +43,10 @@ final class Native
 
     public static function new(Clock $clock): self
     {
-        /** @var array<string, string> */
+        /**
+         * @psalm-suppress ImpureGlobalVariable
+         * @var array<string, string>
+         */
         $server = $_SERVER;
 
         return new self(
