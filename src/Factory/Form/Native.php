@@ -26,7 +26,10 @@ final class Native
 
     public static function new(): self
     {
-        /** @var array<string, string|array> */
+        /**
+         * @psalm-suppress ImpureGlobalVariable
+         * @var array<string, string|array>
+         */
         $post = $_POST;
 
         return new self($post);

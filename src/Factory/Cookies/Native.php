@@ -34,7 +34,10 @@ final class Native
 
     public static function new(): self
     {
-        /** @var array<string, string> */
+        /**
+         * @psalm-suppress ImpureGlobalVariable
+         * @var array<string, string>
+         */
         $cookies = $_COOKIE;
 
         return new self($cookies);

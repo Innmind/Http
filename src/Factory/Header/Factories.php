@@ -39,7 +39,7 @@ use Innmind\Http\{
     Method,
 };
 use Innmind\Time\Clock;
-use Innmind\Validation\Is;
+use Innmind\Validation\Type;
 use Innmind\MediaType\MediaType;
 use Innmind\Url\Url;
 use Innmind\Immutable\{
@@ -135,7 +135,7 @@ enum Factories
                         '~(?<charset>[a-zA-Z0-9\-_:\(\)]+)(; ?q=(?<quality>\d+(\.\d+)?))?~',
                     );
                     /** @var Predicate<int<0, 100>> */
-                    $range = Is::int()
+                    $range = Type::int()
                         ->range(0, 100)
                         ->asPredicate();
                     $quality = $matches
@@ -164,7 +164,7 @@ enum Factories
                         '~(?<coding>(\w+|\*))(; ?q=(?<quality>\d+(\.\d+)?))?~',
                     );
                     /** @var Predicate<int<0, 100>> */
-                    $range = Is::int()
+                    $range = Type::int()
                         ->range(0, 100)
                         ->asPredicate();
                     $quality = $matches
@@ -225,7 +225,7 @@ enum Factories
                         '~(?<lang>([a-zA-Z0-9]+(-[a-zA-Z0-9]+)*|\*))(; ?q=(?<quality>\d+(\.\d+)?))?~',
                     );
                     /** @var Predicate<int<0, 100>> */
-                    $range = Is::int()
+                    $range = Type::int()
                         ->range(0, 100)
                         ->asPredicate();
                     $quality = $matches
@@ -272,9 +272,9 @@ enum Factories
                         ->filter(\is_numeric(...))
                         ->map(static fn($age) => (int) $age)
                         ->keep(
-                            Is::int()
+                            Type::int()
                                 ->positive()
-                                ->or(Is::value(0))
+                                ->or(Type::value(0))
                                 ->asPredicate(),
                         )
                         ->map(CacheControl\MaxAge::of(...)),
@@ -285,9 +285,9 @@ enum Factories
                         ->map(static fn($age) => (int) $age)
                         ->otherwise(static fn() => Maybe::just(0))
                         ->keep(
-                            Is::int()
+                            Type::int()
                                 ->positive()
-                                ->or(Is::value(0))
+                                ->or(Type::value(0))
                                 ->asPredicate(),
                         )
                         ->map(CacheControl\MaxStale::of(...)),
@@ -295,9 +295,9 @@ enum Factories
                         ->filter(\is_numeric(...))
                         ->map(static fn($age) => (int) $age)
                         ->keep(
-                            Is::int()
+                            Type::int()
                                 ->positive()
-                                ->or(Is::value(0))
+                                ->or(Type::value(0))
                                 ->asPredicate(),
                         )
                         ->map(CacheControl\MinimumFresh::of(...)),
@@ -324,9 +324,9 @@ enum Factories
                         ->filter(\is_numeric(...))
                         ->map(static fn($age) => (int) $age)
                         ->keep(
-                            Is::int()
+                            Type::int()
                                 ->positive()
-                                ->or(Is::value(0))
+                                ->or(Type::value(0))
                                 ->asPredicate(),
                         )
                         ->map(CacheControl\SharedMaxAge::of(...)),
@@ -379,12 +379,12 @@ enum Factories
                 )
                 ->map(static fn($params) => Cookie::of(...$params->toList())),
 
-            self::date => Is::string()->nonEmpty()($value->toString())
+            self::date => Type::string()->nonEmpty()($value->toString())
                 ->maybe()
                 ->flatMap(static fn($value) => $clock->at($value, Http::new())->maybe())
                 ->map(Date::of(...)),
 
-            self::expires => Is::string()->nonEmpty()($value->toString())
+            self::expires => Type::string()->nonEmpty()($value->toString())
                 ->maybe()
                 ->flatMap(static fn($value) => $clock->at($value, Http::new())->maybe())
                 ->map(Expires::of(...)),
@@ -394,17 +394,17 @@ enum Factories
                 $url->authority()->port(),
             )),
 
-            self::ifModifiedSince => Is::string()->nonEmpty()($value->toString())
+            self::ifModifiedSince => Type::string()->nonEmpty()($value->toString())
                 ->maybe()
                 ->flatMap(static fn($value) => $clock->at($value, Http::new())->maybe())
                 ->map(IfModifiedSince::of(...)),
 
-            self::ifUnmodifiedSince => Is::string()->nonEmpty()($value->toString())
+            self::ifUnmodifiedSince => Type::string()->nonEmpty()($value->toString())
                 ->maybe()
                 ->flatMap(static fn($value) => $clock->at($value, Http::new())->maybe())
                 ->map(IfUnmodifiedSince::of(...)),
 
-            self::lastModified => Is::string()->nonEmpty()($value->toString())
+            self::lastModified => Type::string()->nonEmpty()($value->toString())
                 ->maybe()
                 ->flatMap(static fn($value) => $clock->at($value, Http::new())->maybe())
                 ->map(LastModified::of(...)),
@@ -434,7 +434,7 @@ enum Factories
                                 'related',
                             )))
                             ->map(static fn($rel) => $rel->value())
-                            ->keep(Is::string()->nonEmpty()->asPredicate())
+                            ->keep(Type::string()->nonEmpty()->asPredicate())
                             ->flatMap(
                                 static fn($rel) => $url->map(
                                     static fn($url) => Link\Relationship::of(

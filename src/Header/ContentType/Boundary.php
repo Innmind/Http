@@ -60,6 +60,7 @@ final class Boundary
     #[\NoDiscard]
     public static function uuid(): self
     {
+        /** @psalm-suppress ImpureMethodCall */
         return self::of(Uuid::uuid4()->toString());
     }
 

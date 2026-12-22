@@ -46,9 +46,13 @@ final class Native
 
     public static function new(IO $io): self
     {
+        /** @psalm-suppress ImpureGlobalVariable */
         return new self($io, $_FILES);
     }
 
+    /**
+     * @return array|Either<Status, File>
+     */
     private function map(array $content): array|Either
     {
         /**
@@ -66,7 +70,10 @@ final class Native
 
         $nested = [];
 
-        /** @psalm-suppress MixedAssignment */
+        /**
+         * @psalm-suppress MixedAssignment
+         * @psalm-suppress ImpureMethodCall
+         */
         foreach ($content['name'] as $key => $_) {
             /**
              * @psalm-suppress MixedArrayOffset
